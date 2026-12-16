@@ -121,15 +121,15 @@ async def not_joined(client: Client, message: Message):
         if link:
             buttons.append([
                 InlineKeyboardButton(
-                    f"📢 Gabung Channel {cid}",
+                    "Gabung Channel",
                     url=link
                 )
             ])
 
-    # Fallback: if no links available (shouldn't happen but safety)
+    # Fallback: if no links available
     if not buttons and hasattr(client, "invitelink") and client.invitelink:
         buttons.append([
-            InlineKeyboardButton("Bergabung Sekarang", url=client.invitelink)
+            InlineKeyboardButton("Gabung Channel", url=client.invitelink)
         ])
 
     try:
@@ -157,13 +157,13 @@ async def not_joined(client: Client, message: Message):
         disable_web_page_preview = True
     )
 
-@Bot.on_message(filters.command('users') & filters.private & filters.user(list(settings.admins))) # Use dynamic admins
+@Bot.on_message(filters.command('users') & filters.private & filters.user(list(settings.admins)))
 async def get_users(client: Bot, message: Message):
     msg = await client.send_message(chat_id=message.chat.id, text=WAIT_MSG)
     users = await full_userbase()
     await msg.edit(f"{len(users)} users are using this bot")
 
-@Bot.on_message(filters.private & filters.command('broadcast') & filters.user(list(settings.admins))) # Use dynamic admins
+@Bot.on_message(filters.private & filters.command('broadcast') & filters.user(list(settings.admins)))
 async def send_text(client: Bot, message: Message):
     if message.reply_to_message:
         query = await full_userbase()
