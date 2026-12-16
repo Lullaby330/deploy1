@@ -1,6 +1,6 @@
 import threading
 
-from sqlalchemy import TEXT, Column, BigInteger, String, create_engine
+from sqlalchemy import TEXT, Column, BigInteger, String, create_engine, text
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import scoped_session, sessionmaker
 
@@ -34,7 +34,7 @@ Users.__table__.create(checkfirst=True)
 class Settings(BASE):
     __tablename__ = "settings"
     id = Column(String(50), primary_key=True)
-    force_sub = Column(TEXT, default="0")  # Changed from BigInteger to TEXT to store comma-separated channel IDs
+    force_sub = Column(TEXT, default="0")  # Changed from BigInteger to TEXT
     channel_id = Column(BigInteger, default=0)
     admins = Column(TEXT)  # Store as comma-separated string
 
@@ -43,6 +43,20 @@ class Settings(BASE):
 
 
 Settings.__table__.create(checkfirst=True)
+
+# Migration: ensure force_sub column is TEXT type (for upgrades from old BIGINT schema)
+try:
+    _conn = SESSION.connection if hasattr(SESSION, 'connection') else SESSION.get_bind().connect()
+    _result = _conn.execute(text("SELECT data_type FROM information_schema.columns WHERE table_name = 'settings' AND column_name = 'force_sub'"))
+    _row = _result.fetchone()
+    if _row and _row[0] != "text":
+        _conn.execute(text("ALTER TABLE settings ALTER COLUMN force_sub TYPE TEXT USING force_sub::TEXT"))
+        _conn.commit()
+except Exception:
+    try:
+        SESSION.rollback()
+    except Exception:
+        pass
 
 
 async def present_user(user_id: int):

@@ -43,8 +43,10 @@ class Bot(Client):
         usr_bot_me = await self.get_me()
         self.uptime = datetime.now()
 
-        # Validate ALL force sub channels and generate invite links
+        # Initialize invitelinks dict ALWAYS (even if force_sub is empty)
         self.invitelinks = {}  # Dict: chat_id -> invite_link
+
+        # Validate ALL force sub channels and generate invite links
         if settings.force_sub:  # Non-empty list
             for cid in settings.force_sub:
                 try:
