@@ -28,15 +28,18 @@ async def show_settings(client, message):
         f"📢 Force Sub ({fsub_count}): {fsub_text}\n"
         f"💾 DB Channel: {settings.channel_id}\n\n"
         "**Commands:**\n"
-        "/addforcesub <id> — Add channel\n"
-        "/delforcesub <id> — Remove channel\n"
+        "/addforcesub <id> [id2] ... — Add channel(s)\n"
+        "/delforcesub <id> [id2] ... — Remove channel(s)\n"
         "/listforcesub — List all channels\n"
         "/clearforcesub — Disable force sub\n"
         "/setforcesub <id1> <id2> ... — Replace all with given IDs\n"
         "/setdbchannel <id> — Change DB channel\n"
         "/admins — List admins\n"
         "/addadmin <user_id> — Add admin\n"
-        "/deladmin <user_id> — Remove admin"
+        "/deladmin <user_id> — Remove admin\n\n"
+        "**Contoh setforcesub multiple:**\n"
+        "`/setforcesub -1001111111 -1002222222 -1003333333`\n"
+        "Atau `/setforcesub 0` untuk nonaktifkan semua."
     )
 
     await message.reply(text)
